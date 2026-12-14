@@ -3,7 +3,6 @@ package com.devconnect.DevConnect.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,6 +84,7 @@ public class Developer {
             cascade = CascadeType.ALL,
             fetch = FetchType.LAZY
     )
+    @JsonIgnore
     private List<ProjectMember> joinedProjects = new ArrayList<>();
 
     @PrePersist
@@ -145,11 +145,8 @@ public class Developer {
         return skills;
     }
 
-    // Is this method safe?
     public void setSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        }
+        this.skills = skills != null ? skills : new ArrayList<>();
     }
 
     public void addSkill(Skill skill) {
@@ -161,10 +158,12 @@ public class Developer {
 
     public void addSkills(List<Skill> skills) {
         if (skills == null) {
-            this.skills = skills;
-        } else {
-            this.skills.addAll(skills);
+            return;
         }
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        this.skills.addAll(skills);
     }
 
     public String getLinkedInURL() {

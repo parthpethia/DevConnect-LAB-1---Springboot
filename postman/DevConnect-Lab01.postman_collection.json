@@ -1,0 +1,1046 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-4789-9abc-def012345678",
+    "name": "DevConnect Lab 01 API Collection",
+    "description": "Postman Collection v2.1 for DevConnect Group C Spring Boot Lab 01 (Developer and Project APIs).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Developer API",
+      "item": [
+        {
+          "name": "Create Developer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now() + '' + Math.floor(100 + Math.random() * 900);",
+                  "const phone = '91' + String(Date.now()).slice(-7) + Math.floor(10 + Math.random() * 89);",
+                  "pm.environment.set('developerEmail', 'dev1.' + suffix + '@devconnect.test');",
+                  "pm.environment.set('developerPhone', phone);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Response matches DeveloperResponse DTO', function () {",
+                  "    pm.expect(data).to.have.property('id').that.is.a('number').and.above(0);",
+                  "    pm.expect(data.name).to.eql('Aarav Sharma');",
+                  "    pm.expect(data.email).to.eql(pm.environment.get('developerEmail'));",
+                  "    pm.expect(data.phoneNumber).to.eql(pm.environment.get('developerPhone'));",
+                  "    pm.expect(data.bio).to.eql('Backend engineer building Spring Boot microservices.');",
+                  "    pm.expect(data.city).to.eql('Bengaluru');",
+                  "    pm.expect(data.skills).to.be.an('array').and.include.members(['Java', 'Spring Boot']);",
+                  "    pm.expect(data.yearsOfExperience).to.eql(4.5);",
+                  "    pm.expect(data.githubUrl).to.eql('https://github.com/aarav-sharma');",
+                  "    pm.expect(data.linkedInUrl).to.eql('https://linkedin.com/in/aarav-sharma');",
+                  "    pm.expect(data.createdAt).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(data).to.not.have.property('ownedProjects');",
+                  "    pm.expect(data).to.not.have.property('joinedProjects');",
+                  "});",
+                  "pm.environment.set('developerId', data.id);",
+                  "pm.environment.set('developerCreatedAt', data.createdAt);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"{{developerEmail}}\",\n  \"phoneNumber\": \"{{developerPhone}}\",\n  \"bio\": \"Backend engineer building Spring Boot microservices.\",\n  \"city\": \"Bengaluru\",\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"yearsOfExperience\": 4.5,\n  \"githubUrl\": \"https://github.com/aarav-sharma\",\n  \"linkedInUrl\": \"https://linkedin.com/in/aarav-sharma\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Second Developer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now() + '' + Math.floor(100 + Math.random() * 900);",
+                  "const phone = '92' + String(Date.now()).slice(-7) + Math.floor(10 + Math.random() * 89);",
+                  "pm.environment.set('secondDeveloperEmail', 'dev2.' + suffix + '@devconnect.test');",
+                  "pm.environment.set('secondDeveloperPhone', phone);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Second developer has distinct valid ID', function () {",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(data.id).to.not.eql(Number(pm.environment.get('developerId')));",
+                  "    pm.expect(data.skills).to.include.members(['PostgreSQL', 'Python']);",
+                  "});",
+                  "pm.environment.set('secondDeveloperId', data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Priya Nair\",\n  \"email\": \"{{secondDeveloperEmail}}\",\n  \"phoneNumber\": \"{{secondDeveloperPhone}}\",\n  \"bio\": \"Data engineer working with PostgreSQL and Python.\",\n  \"city\": \"Pune\",\n  \"skills\": [\"PostgreSQL\", \"Python\"],\n  \"yearsOfExperience\": 3.0,\n  \"githubUrl\": \"https://github.com/priya-nair\",\n  \"linkedInUrl\": \"https://linkedin.com/in/priya-nair\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Developers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "pm.test('Response is an array containing created developers', function () {",
+                  "    pm.expect(list).to.be.an('array').and.not.be.empty;",
+                  "    const ids = list.map(d => d.id);",
+                  "    pm.expect(ids).to.include(Number(pm.environment.get('developerId')));",
+                  "    pm.expect(ids).to.include(Number(pm.environment.get('secondDeveloperId')));",
+                  "    pm.expect(list[0]).to.have.all.keys('id', 'name', 'email', 'phoneNumber', 'bio', 'city', 'skills', 'linkedInUrl', 'githubUrl', 'yearsOfExperience', 'createdAt', 'updatedAt');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Developer by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Returned developer matches requested ID and fields', function () {",
+                  "    pm.expect(data.id).to.eql(Number(pm.environment.get('developerId')));",
+                  "    pm.expect(data.email).to.eql(pm.environment.get('developerEmail'));",
+                  "    pm.expect(data.phoneNumber).to.eql(pm.environment.get('developerPhone'));",
+                  "    pm.expect(data.skills).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers",
+                "{{developerId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replace Developer (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('PUT replaces fields while preserving ID and createdAt', function () {",
+                  "    pm.expect(data.id).to.eql(Number(pm.environment.get('developerId')));",
+                  "    const savedTs = Date.parse(pm.environment.get('developerCreatedAt'));",
+                  "    const returnedTs = Date.parse(data.createdAt);",
+                  "    pm.expect(Math.abs(returnedTs - savedTs)).to.be.at.most(5);",
+                  "    pm.expect(data.name).to.eql('Aarav Sharma Replaced');",
+                  "    pm.expect(data.bio).to.eql('Principal Java architect.');",
+                  "    pm.expect(data.city).to.eql('Hyderabad');",
+                  "    pm.expect(data.yearsOfExperience).to.eql(6.0);",
+                  "    pm.expect(data.githubUrl).to.be.null;",
+                  "    pm.expect(data.linkedInUrl).to.eql('https://linkedin.com/in/aarav-architect');",
+                  "    pm.expect(data.skills).to.eql(['Java', 'PostgreSQL']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma Replaced\",\n  \"email\": \"{{developerEmail}}\",\n  \"phoneNumber\": \"{{developerPhone}}\",\n  \"bio\": \"Principal Java architect.\",\n  \"city\": \"Hyderabad\",\n  \"skills\": [\"Java\", \"PostgreSQL\"],\n  \"yearsOfExperience\": 6.0,\n  \"githubUrl\": null,\n  \"linkedInUrl\": \"https://linkedin.com/in/aarav-architect\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers",
+                "{{developerId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Partially Update Developer (PATCH)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('PATCH updates supplied field and preserves omitted and explicit null fields', function () {",
+                  "    pm.expect(data.id).to.eql(Number(pm.environment.get('developerId')));",
+                  "    const savedTs = Date.parse(pm.environment.get('developerCreatedAt'));",
+                  "    const returnedTs = Date.parse(data.createdAt);",
+                  "    pm.expect(Math.abs(returnedTs - savedTs)).to.be.at.most(5);",
+                  "    pm.expect(data.city).to.eql('Chennai');",
+                  "    pm.expect(data.bio).to.eql('Principal Java architect.');",
+                  "    pm.expect(data.name).to.eql('Aarav Sharma Replaced');",
+                  "    pm.expect(data.skills).to.eql(['Java', 'PostgreSQL']);",
+                  "    pm.expect(data.updatedAt).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Chennai\",\n  \"bio\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/{{developerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers",
+                "{{developerId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Developers by Skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "pm.test('Search returns matching developers case-insensitively', function () {",
+                  "    pm.expect(list).to.be.an('array').and.not.be.empty;",
+                  "    const ids = list.map(d => d.id);",
+                  "    pm.expect(ids).to.include(Number(pm.environment.get('developerId')));",
+                  "    list.forEach(dev => {",
+                  "        const lowerSkills = dev.skills.map(s => s.toLowerCase());",
+                  "        pm.expect(lowerSkills).to.include('java');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/search?skill=java",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "skill",
+                  "value": "java"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Project API",
+      "item": [
+        {
+          "name": "Create Project",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now() + '-' + Math.floor(100 + Math.random() * 899);",
+                  "pm.environment.set('projectTitle', 'DevConnect Hub ' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Response matches ProjectResponse DTO', function () {",
+                  "    pm.expect(data).to.have.property('projectId').that.is.a('number').and.above(0);",
+                  "    pm.expect(data.projectTitle).to.eql(pm.environment.get('projectTitle'));",
+                  "    pm.expect(data.projectDescription).to.eql('Collaborative developer networking platform built with Spring Boot.');",
+                  "    pm.expect(data.ownerId).to.eql(Number(pm.environment.get('developerId')));",
+                  "    pm.expect(data.ownerName).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(data.techStack).to.be.an('array').and.include.members(['Java', 'Spring Boot', 'PostgreSQL']);",
+                  "    pm.expect(data.members).to.be.an('array');",
+                  "    pm.expect(data.gitHubUrl).to.eql('https://github.com/devconnect/hub');",
+                  "    pm.expect(data.projectCreatedAt).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(data).to.not.have.property('projectOwner');",
+                  "});",
+                  "pm.environment.set('projectId', data.projectId);",
+                  "pm.environment.set('projectCreatedAt', data.projectCreatedAt);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"{{projectTitle}}\",\n  \"projectDescription\": \"Collaborative developer networking platform built with Spring Boot.\",\n  \"ownerId\": {{developerId}},\n  \"techStack\": [\"Java\", \"Spring Boot\", \"PostgreSQL\"],\n  \"gitHubUrl\": \"https://github.com/devconnect/hub\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Projects",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "pm.test('Response is an array containing created project with expected schema', function () {",
+                  "    pm.expect(list).to.be.an('array').and.not.be.empty;",
+                  "    const ids = list.map(p => p.projectId);",
+                  "    pm.expect(ids).to.include(Number(pm.environment.get('projectId')));",
+                  "    pm.expect(list[0]).to.have.all.keys('projectId', 'projectTitle', 'projectDescription', 'ownerId', 'ownerName', 'techStack', 'members', 'gitHubUrl', 'projectCreatedAt');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Project by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Project matches requested ID and owner/member summary structure', function () {",
+                  "    pm.expect(data.projectId).to.eql(Number(pm.environment.get('projectId')));",
+                  "    pm.expect(data.ownerId).to.eql(Number(pm.environment.get('developerId')));",
+                  "    pm.expect(data.ownerName).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(data.members).to.be.an('array');",
+                  "    data.members.forEach(m => {",
+                  "        pm.expect(m).to.have.all.keys('developerId', 'developerName', 'role', 'joinedAt');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "{{projectId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replace Project (PUT)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('projectTitle', pm.environment.get('projectTitle') + ' v2');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('PUT replaces fields while preserving projectId and projectCreatedAt', function () {",
+                  "    pm.expect(data.projectId).to.eql(Number(pm.environment.get('projectId')));",
+                  "    const savedTs = Date.parse(pm.environment.get('projectCreatedAt'));",
+                  "    const returnedTs = Date.parse(data.projectCreatedAt);",
+                  "    pm.expect(Math.abs(returnedTs - savedTs)).to.be.at.most(5);",
+                  "    pm.expect(data.projectTitle).to.eql(pm.environment.get('projectTitle'));",
+                  "    pm.expect(data.projectDescription).to.eql('Replaced project description for PUT verification.');",
+                  "    pm.expect(data.gitHubUrl).to.be.null;",
+                  "    pm.expect(data.techStack).to.eql(['Java', 'Docker']);",
+                  "    pm.expect(data.ownerId).to.eql(Number(pm.environment.get('developerId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"{{projectTitle}}\",\n  \"projectDescription\": \"Replaced project description for PUT verification.\",\n  \"ownerId\": {{developerId}},\n  \"techStack\": [\"Java\", \"Docker\"],\n  \"gitHubUrl\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "{{projectId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Partially Update Project (PATCH)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('PATCH updates supplied field and preserves omitted and explicit null fields', function () {",
+                  "    pm.expect(data.projectId).to.eql(Number(pm.environment.get('projectId')));",
+                  "    const savedTs = Date.parse(pm.environment.get('projectCreatedAt'));",
+                  "    const returnedTs = Date.parse(data.projectCreatedAt);",
+                  "    pm.expect(Math.abs(returnedTs - savedTs)).to.be.at.most(5);",
+                  "    pm.expect(data.projectDescription).to.eql('Patched project description while preserving title and techStack.');",
+                  "    pm.expect(data.projectTitle).to.eql(pm.environment.get('projectTitle'));",
+                  "    pm.expect(data.techStack).to.eql(['Java', 'Docker']);",
+                  "    pm.expect(data.ownerId).to.eql(Number(pm.environment.get('developerId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectDescription\": \"Patched project description while preserving title and techStack.\",\n  \"projectTitle\": null,\n  \"techStack\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "{{projectId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Projects by Skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "pm.test('Search returns matching projects case-insensitively', function () {",
+                  "    pm.expect(list).to.be.an('array').and.not.be.empty;",
+                  "    const ids = list.map(p => p.projectId);",
+                  "    pm.expect(ids).to.include(Number(pm.environment.get('projectId')));",
+                  "    list.forEach(project => {",
+                  "        const lowerTech = project.techStack.map(s => s.toLowerCase());",
+                  "        pm.expect(lowerTech).to.include('docker');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/search?skill=docker",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "skill",
+                  "value": "docker"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Projects by Developer ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "const devId = Number(pm.environment.get('developerId'));",
+                  "pm.test('Returns projects owned by or including the developer', function () {",
+                  "    pm.expect(list).to.be.an('array').and.not.be.empty;",
+                  "    const ids = list.map(p => p.projectId);",
+                  "    pm.expect(ids).to.include(Number(pm.environment.get('projectId')));",
+                  "    list.forEach(project => {",
+                  "        const isOwner = project.ownerId === devId;",
+                  "        const isMember = Array.isArray(project.members) && project.members.some(m => m.developerId === devId);",
+                  "        pm.expect(isOwner || isMember).to.be.true;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/developer/{{developerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "developer",
+                "{{developerId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative and conflict tests",
+      "item": [
+        {
+          "name": "Get Missing Developer ID (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing developer returns 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Developer Duplicate Email (409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const phone = '93' + String(Date.now()).slice(-7) + Math.floor(10 + Math.random() * 89);",
+                  "pm.environment.set('conflictPhone', phone);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duplicate email returns 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate Email Test\",\n  \"email\": \"{{developerEmail}}\",\n  \"phoneNumber\": \"{{conflictPhone}}\",\n  \"bio\": \"Testing duplicate email conflict.\",\n  \"yearsOfExperience\": 2.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Developer Duplicate Phone Number (409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now() + '' + Math.floor(100 + Math.random() * 900);",
+                  "pm.environment.set('conflictEmail', 'dup.phone.' + suffix + '@devconnect.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duplicate phone number returns 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate Phone Test\",\n  \"email\": \"{{conflictEmail}}\",\n  \"phoneNumber\": \"{{developerPhone}}\",\n  \"bio\": \"Testing duplicate phone conflict.\",\n  \"yearsOfExperience\": 2.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Developers by Skill - No Matches (200 Empty)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Unmatched skill search returns an empty array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array').that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/developers/search?skill=NonExistentSkillXYZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "developers",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "skill",
+                  "value": "NonExistentSkillXYZ"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Missing Project ID (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing project returns 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Project Missing Owner ID (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing owner developer returns 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"Orphan Project\",\n  \"projectDescription\": \"Should fail because ownerId does not exist.\",\n  \"ownerId\": 999999,\n  \"techStack\": [\"Java\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Project Duplicate Title for Same Owner (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duplicate project title for same owner returns 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"{{projectTitle}}\",\n  \"projectDescription\": \"Duplicate title for the same owner should fail.\",\n  \"ownerId\": {{developerId}},\n  \"techStack\": [\"Java\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "projects"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

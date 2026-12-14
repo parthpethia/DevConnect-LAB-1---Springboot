@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -19,16 +20,13 @@ public class Project {
     private String projectTitle;
 
     @Column(name = "project_description",
-            nullable = false)
+            nullable = false,
+            length = 2000)
     private String projectDescription;
-
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "project_skills",
-            joinColumns = @JoinColumn(name = "projectId"))
-    private List<String> skills = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
+    @JsonIgnore
     private Developer projectOwner;
 
     @OneToMany(
@@ -36,6 +34,7 @@ public class Project {
             fetch = FetchType.LAZY,
             cascade = CascadeType.ALL
     )
+    @JsonIgnore
     private List<ProjectMember> members = new ArrayList<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
@@ -47,15 +46,11 @@ public class Project {
     private List<Skill> techStack = new ArrayList<>();
 
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime projectCreatedAt;
 
     @Column(name = "github_url")
     private String gitHubUrl;
-
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "project_members")
-    private List<Long> memberIds;
 
     @PrePersist
     protected void onCreate() {
@@ -89,14 +84,6 @@ public class Project {
         this.projectDescription = projectDescription;
     }
 
-    public List<String> getSkills() {
-        return skills;
-    }
-
-    public void setSkills(List<String> skills) {
-        this.skills = skills;
-    }
-
     public LocalDateTime getProjectCreatedAt() {
         return projectCreatedAt;
     }
@@ -113,14 +100,6 @@ public class Project {
         this.gitHubUrl = gitHubUrl;
     }
 
-    public List<Long> getMemberIds() {
-        return memberIds;
-    }
-
-    public void setMemberIds(List<Long> memberIds) {
-        this.memberIds = memberIds;
-    }
-
     public Developer getProjectOwner() {
         return projectOwner;
     }
@@ -134,7 +113,7 @@ public class Project {
     }
 
     public void setMembers(List<ProjectMember> members) {
-        this.members = members;
+        this.members = members != null ? members : new ArrayList<>();
     }
 
     public List<Skill> getTechStack() {
@@ -142,6 +121,6 @@ public class Project {
     }
 
     public void setTechStack(List<Skill> techStack) {
-        this.techStack = techStack;
+        this.techStack = techStack != null ? techStack : new ArrayList<>();
     }
 }
